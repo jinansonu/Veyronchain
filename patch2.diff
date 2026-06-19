@@ -1,0 +1,88 @@
+--- src/components/IntroOverlay.tsx
++++ src/components/IntroOverlay.tsx
+@@ -2,19 +2,15 @@
+ import gsap from 'gsap';
+
+ export default function IntroOverlay() {
+-  const [isVisible, setIsVisible] = useState(true);
++  const [isVisible, setIsVisible] = useState(() => {
++    if (typeof window !== 'undefined') {
++      return sessionStorage.getItem('hasSeenIntro') !== 'true';
++    }
++    return true;
++  });
+   const containerRef = useRef<HTMLDivElement>(null);
+   const contentRef = useRef<HTMLDivElement>(null);
+
+   useEffect(() => {
+-    // Check sessionStorage
+-    const hasSeenIntro = sessionStorage.getItem('hasSeenIntro');
+-
+-    if (hasSeenIntro) {
+-      setIsVisible(false);
+-      return;
+-    }
+-
+-    // Set sessionStorage flag
+     sessionStorage.setItem('hasSeenIntro', 'true');
+
+--- src/components/Header.tsx
++++ src/components/Header.tsx
+@@ -5,11 +5,12 @@
+
+ export default function Header() {
+   const { scrollY } = useScroll();
+   const [isScrolled, setIsScrolled] = useState(false);
+-  const [hasSeenIntro, setHasSeenIntro] = useState(false);
+-
+-  useEffect(() => {
+-    setHasSeenIntro(sessionStorage.getItem('hasSeenIntro') === 'true');
+-  }, []);
++  const [hasSeenIntro] = useState(() => {
++    if (typeof window !== 'undefined') {
++      return sessionStorage.getItem('hasSeenIntro') === 'true';
++    }
++    return false;
++  });
+
+   useMotionValueEvent(scrollY, "change", (latest) => {
+--- src/components/HeroTriptych.tsx
++++ src/components/HeroTriptych.tsx
+@@ -20,7 +20,7 @@
+     const baseDelay = hasSeenIntro ? 0 : 2.5;
+     const delay = baseDelay + index * 0.2;
+
+-    gsap.fromTo(containerRef.current,
++    const tween = gsap.fromTo(containerRef.current,
+       { opacity: 0, y: 30 },
+       {
+         opacity: 1,
+@@ -30,6 +30,10 @@
+         delay: delay
+       }
+     );
++
++    return () => {
++      tween.kill();
++    };
+   }, [index, hasSeenIntro]);
+
+   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+@@ -95,11 +99,12 @@
+   });
+
+   const y = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
+-  const [hasSeenIntro, setHasSeenIntro] = useState(false);
+-
+-  useEffect(() => {
+-    setHasSeenIntro(sessionStorage.getItem('hasSeenIntro') === 'true');
+-  }, []);
++  const [hasSeenIntro] = useState(() => {
++    if (typeof window !== 'undefined') {
++      return sessionStorage.getItem('hasSeenIntro') === 'true';
++    }
++    return false;
++  });
+
+   return (
+     <section

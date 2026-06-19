@@ -1,81 +1,111 @@
-import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-
-const LogoStar = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className={className}>
-    <path d="M12 0C12 9.5 10.5 12 0 12C10.5 12 12 14.5 12 24C12 14.5 13.5 12 24 12C13.5 12 12 9.5 12 0Z" />
-  </svg>
-);
+import React, { useEffect, useState, useRef } from 'react';
+import gsap from 'gsap';
 
 export default function IntroOverlay() {
-  const [isVisible, setIsVisible] = useState(true);
+  const [isVisible, setIsVisible] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return sessionStorage.getItem('hasSeenIntro') !== 'true';
+    }
+    return true;
+  });
+  const containerRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsVisible(false);
-    }, 7500);
-    return () => clearTimeout(timer);
+    sessionStorage.setItem('hasSeenIntro', 'true');
+
+    if (!containerRef.current || !contentRef.current) return;
+
+    // Timeline setup
+    // Timeline stages:
+    // 0.0s -> 0.2s: Opacity 0
+    // 0.2s -> 0.8s: Fade in and scale 95% -> 100%
+    // 0.8s -> 1.8s: Hold still
+    // 1.8s -> 2.5s: Fade out and scale 100% -> 102%
+    // 2.5s -> 3.0s: Container fades out, homepage underneath becomes visible
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        setIsVisible(false);
+      }
+    });
+
+    // Initial state: Cream background visible, logo/wordmark opacity=0, scale=95%
+    gsap.set(contentRef.current, { opacity: 0, scale: 0.95 });
+
+    // Stage 1: 0.0s (Handled by initial state)
+
+    // Stage 2: 0.2s -> 0.8s (duration 0.6s)
+    tl.to(contentRef.current, {
+      opacity: 1,
+      scale: 1,
+      duration: 0.6,
+      ease: 'power3.out',
+      delay: 0.2
+    });
+
+    // Stage 3: 0.8s -> 1.8s (Hold still for 1.0s)
+    // Stage 4: 1.8s -> 2.5s (Fade out duration 0.7s)
+    tl.to(contentRef.current, {
+      opacity: 0,
+      scale: 1.02,
+      duration: 0.7,
+      ease: 'none',
+      delay: 1.0
+    });
+
+    // At 2.3s -> 3.0s Homepage appearance begins, overlay completely fades out
+    // Since Stage 4 ends at 2.5s, we overlap the container fade out.
+    // Container fade starts at 2.3s
+    tl.to(containerRef.current, {
+      opacity: 0,
+      duration: 0.7,
+      ease: 'power2.inOut'
+    }, 2.3);
+
+    return () => {
+      tl.kill();
+    };
   }, []);
 
-  return (
-    <AnimatePresence>
-      {isVisible && (
-        <motion.div
-          initial={{ backgroundColor: '#453831' }}
-          animate={{ backgroundColor: '#D6CEC3' }}
-          transition={{ duration: 1.5, delay: 1, ease: 'linear' }}
-          exit={{ opacity: 0, transition: { duration: 0.5 } }}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center pointer-events-none overflow-hidden"
-        >
-          {/* Bottom Right Star that fades out as background lights up */}
-          <motion.div
-            initial={{ opacity: 0.3 }}
-            animate={{ opacity: 0 }}
-            transition={{ duration: 0.5, delay: 1.2 }}
-            className="absolute bottom-10 right-10 text-[#D6CEC3]"
-          >
-            <LogoStar className="w-10 h-10" />
-          </motion.div>
+  if (!isVisible) return null;
 
-          <motion.div
-            initial={{ scale: 1, opacity: 1 }}
-            animate={{ scale: 150, opacity: 0 }}
-            transition={{ duration: 1.5, delay: 5.8, ease: [0.7, 0, 0.3, 1] }}
-            className="flex flex-col items-center origin-[50%_45%]"
-          >
-            <motion.img
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 1.5, delay: 1.5, ease: "easeOut" }}
-              alt="VC Monogram"
-              className="w-64 md:w-[28rem] h-auto object-contain mix-blend-multiply"
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuBCtN1FXzRzUeTSz5R1FWViQvKiWxYuBuucbut0rKOL-4oDnMFv0-Vy6wOQ_g_80f4SBEzx1SCv-FG3NhjQsE1zgY_C69lFlV3HJ7jd9wW7zgwxJLyge873-rlyJXVUbyxdbUQxWp1IQ1mcNPESpn5pTu3KtLuij76ONolfh66Yz4lSIdlV_t-bP0nKRmr2upyIQlJCzH3neeyXKCV9BmAHmMUqMSBV1CIt1cnSGbblo7QuiyI7TfJA17MbhR6Uz_RPCK3rGKgURjs"
-            />
-            
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 1.5, delay: 3.2, ease: "easeOut" }}
-              className="flex flex-col items-center mt-4"
-            >
-              <div className="font-display text-xl md:text-2xl tracking-[0.25em] font-medium text-[#2d2621] mb-4">
-                VEYRONCHAIN
-              </div>
-              
-              <motion.div 
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 1.5, delay: 4.2, ease: "easeOut" }}
-                className="flex items-center gap-4 opacity-80 text-[#2d2621]"
-              >
-                <div className="h-[1px] bg-current w-16 md:w-20"></div>
-                <LogoStar className="w-4 h-4 md:w-5 md:h-5" />
-                <div className="h-[1px] bg-current w-16 md:w-20"></div>
-              </motion.div>
-            </motion.div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+  return (
+    <div
+      ref={containerRef}
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center pointer-events-none overflow-hidden bg-cream"
+    >
+      <div ref={contentRef} className="flex flex-col items-center">
+        <img
+          alt="VC Monogram"
+          className="w-[120px] md:w-[150px] lg:w-[180px] h-auto object-contain"
+          src="/vc-logo.png"
+        />
+
+        <div
+          className="mt-[18px] lg:mt-[24px] font-display font-medium tracking-[0.25em] text-[#3B2E2A]"
+          style={{
+            fontSize: 'var(--wordmark-size)',
+          }}
+        >
+          VEYRONCHAIN
+        </div>
+      </div>
+      <style>{`
+        :root {
+          --wordmark-size: 16px;
+        }
+        @media (min-width: 768px) {
+          :root {
+            --wordmark-size: 20px;
+          }
+        }
+        @media (min-width: 1024px) {
+          :root {
+            --wordmark-size: 22px;
+          }
+        }
+      `}</style>
+    </div>
   );
 }
