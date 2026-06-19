@@ -1,0 +1,13 @@
+{
+  "products": {
+    "__doc__": {
+      "name": "string",
+      "description": "string",
+      "price": "number",
+      "gender": "string // 'Men' | 'Women'",
+      "category": "string // 'Chains' | 'Rings' | 'Bracelets' | 'Earrings' | 'Watches' | 'Teeth Clips'",
+      "images": ["string"],
+      "createdAt": "timestamp"
+    }
+  }
+}

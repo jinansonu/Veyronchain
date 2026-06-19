@@ -1,0 +1,98 @@
+@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Hanken+Grotesk:ital,wght@0,100..900;1,100..900&display=swap');
+
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #33251d;
+  --color-on-primary: #ffffff;
+  --color-background: #B8A99A;
+  --color-surface: #fbf9f5;
+  --color-outline: #80756f;
+  --color-primary-container: #4a3b32;
+  --color-secondary: #685c50;
+  --color-tertiary: #1f2b1c;
+  --color-error: #ba1a1a;
+  --color-neutral-variant: #4e4540;
+  --color-sage: #A3B19B;
+  --color-taupe: #B8A99A;
+  --color-espresso: #4A3B32;
+  --color-cream: #FDFBF7;
+  --color-ivory: #FDFBF7;
+
+  --spacing-container-max: 1440px;
+  --spacing-section-gap: 120px;
+  --spacing-unit: 8px;
+  --spacing-margin-mobile: 20px;
+  --spacing-margin-desktop: 80px;
+  --spacing-gutter: 32px;
+
+  --font-display-lg: "Bodoni Moda", serif;
+  --font-headline-lg: "Bodoni Moda", serif;
+  --font-headline-md: "Bodoni Moda", serif;
+  --font-headline-sm: "Bodoni Moda", serif;
+  --font-body-lg: "Hanken Grotesk", sans-serif;
+  --font-body-md: "Hanken Grotesk", sans-serif;
+  --font-label-caps: "Hanken Grotesk", sans-serif;
+}
+
+@utility text-display-lg {
+  font-size: 64px;
+  @media (min-width: 1024px) {
+    font-size: 160px;
+  }
+}
+@utility text-headline-lg {
+  font-size: 40px;
+  @media (min-width: 1024px) {
+    font-size: 72px;
+  }
+}
+@utility text-headline-md {
+  font-size: 24px;
+  @media (min-width: 1024px) {
+    font-size: 36px;
+  }
+}
+@utility text-headline-sm {
+  font-size: 20px;
+}
+@utility text-body-lg {
+  font-size: 18px;
+  line-height: 1.6;
+}
+@utility text-body-md {
+  font-size: 16px;
+  line-height: 1.6;
+}
+@utility text-label-caps {
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.15em;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-espresso);
+  font-family: var(--font-body-md);
+}
+
+.border-divider {
+  border-color: rgba(74, 59, 50, 0.1);
+}
+
+::selection {
+  background-color: var(--color-espresso);
+  color: var(--color-cream);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-cream);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-espresso);
+}
