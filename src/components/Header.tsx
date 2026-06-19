@@ -6,6 +6,12 @@ import NavigationDrawer from './NavigationDrawer';
 export default function Header() {
   const { scrollY } = useScroll();
   const [isScrolled, setIsScrolled] = useState(false);
+  const [hasSeenIntro] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return sessionStorage.getItem('hasSeenIntro') === 'true';
+    }
+    return false;
+  });
 
   useMotionValueEvent(scrollY, "change", (latest) => {
     setIsScrolled(latest > 50);
@@ -15,7 +21,7 @@ export default function Header() {
     <motion.header
       initial={{ y: -100, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 1, delay: 3, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 1, delay: hasSeenIntro ? 0 : 2.5, ease: [0.16, 1, 0.3, 1] }}
       className={cn(
         "fixed top-0 w-full py-6 px-10 border-b border-white/0 flex items-center justify-between z-50 transition-all duration-500",
         isScrolled ? "bg-cream/80 backdrop-blur-md border-divider py-4" : "bg-transparent border-divider"

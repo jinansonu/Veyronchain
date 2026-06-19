@@ -1,0 +1,20 @@
+--- src/pages/FounderDashboard.tsx
++++ src/pages/FounderDashboard.tsx
+@@ -113,7 +113,7 @@
+   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+     if (e.target.files) {
+       const files = Array.from(e.target.files);
+-      const invalidFiles = files.filter(f => f.size > 10 * 1024 * 1024); // 10MB validation
++      const invalidFiles = files.filter((f: any) => f.size > 10 * 1024 * 1024); // 10MB validation
+       if (invalidFiles.length > 0) {
+         alert('One or more files exceed the 10MB maximum size limit.');
+         return;
+@@ -124,7 +124,7 @@
+       try {
+         const b64s: string[] = [];
+         for (const file of files) {
+-          const str = await compressImage(file);
++          const str = await compressImage(file as unknown as File);
+           b64s.push(str);
+         }
+         setNewImageB64s(b64s);
